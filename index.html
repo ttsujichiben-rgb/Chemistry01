@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学基礎⭐︎正誤チェック</title>
+    <style>
+        :root {
+            --primary-color: #ff6f91;
+            --secondary-color: #ffcc5c;
+            --bg-color: #f0f9ff;
+            --text-color: #444;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            border: 5px solid var(--secondary-color);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .question-box {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff9f0;
+            border-radius: 20px;
+        }
+
+        .answer-box {
+            min-height: 80px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 20px;
+            background: #ffe4e9;
+            display: none; /* 初期は非表示 */
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .answer-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .answer-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #d63384;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin-bottom: 10px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reveal {
+            background-color: var(--secondary-color);
+            color: #634a00;
+            box-shadow: 0 5px 0 #e6b800;
+        }
+
+        .btn-next {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 5px 0 #d6335c;
+            display: none; /* 初期は非表示 */
+        }
+
+        .btn-next.show {
+            display: block;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress">Question <span id="current-num">1</span> / <span id="total-num">11</span></div>
+    <h1>🧪 化学基礎 正誤Check</h1>
+    
+    <div class="question-box" id="question">
+        </div>
+
+    <div class="answer-box" id="answer-container">
+        <span class="answer-label">正解・ポイント</span>
+        <div class="answer-text" id="answer-text"></div>
+    </div>
+
+    <button class="btn-reveal" id="reveal-btn" onclick="showAnswer()">答えを見る</button>
+    <button class="btn-next" id="next-btn" onclick="nextQuestion()">次の問題へ ➔</button>
+
+    <footer id="finish-msg">タップして学習を始めよう！</footer>
+</div>
+
+<script>
+    const questions = [
+        { q: "二酸化炭素は，2種類の元素からできているので単体である。", a: "× 化合物" },
+        { q: "空気は純物質である。", a: "× 混合物" },
+        { q: "空気中に酸素はおよそ78％含まれる。", a: "× 窒素（酸素は約21%）" },
+        { q: "一酸化窒素と二酸化窒素は同じ元素からできており，同素体である。", a: "× 同素体ではない（化合物同士）" },
+        { q: "液体空気を分留（蒸留）することによって，窒素と酸素が別々に取り出されている。", a: "〇" },
+        { q: "海水をろ過すると，純水が得られる。", a: "× 蒸留" },
+        { q: "ヨウ素の固体が直接気体になる変化を，蒸発という。", a: "× 昇華" },
+        { q: "気体が液体になる変化を，凝縮という。", a: "〇" },
+        { q: "固体が液体になる温度を，沸点という。", a: "× 融点" },
+        { q: "温度が高くなるほど，分子の熱運動は激しくなり，気体分子の平均速度は小さくなる。", a: "× 大きくなる" },
+        { q: "気体の状態より液体の状態のほうが分子間の平均距離は短い。", a: "〇" }
+    ];
+
+    let currentIndex = 0;
+
+    const qElement = document.getElementById('question');
+    const aContainer = document.getElementById('answer-container');
+    const aTextElement = document.getElementById('answer-text');
+    const revealBtn = document.getElementById('reveal-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const currentNumDisplay = document.getElementById('current-num');
+    const totalNumDisplay = document.getElementById('total-num');
+
+    totalNumDisplay.textContent = questions.length;
+
+    function loadQuestion() {
+        const currentQ = questions[currentIndex];
+        qElement.textContent = currentQ.q;
+        aTextElement.textContent = currentQ.a;
+        
+        // 状態リセット
+        aContainer.style.display = 'none';
+        revealBtn.style.display = 'block';
+        nextBtn.style.display = 'none';
+        currentNumDisplay.textContent = currentIndex + 1;
+        document.getElementById('finish-msg').textContent = "";
+    }
+
+    function showAnswer() {
+        aContainer.style.display = 'block';
+        revealBtn.style.display = 'none';
+        nextBtn.style.display = 'block';
+        
+        if (currentIndex === questions.length - 1) {
+            nextBtn.textContent = "最初から解き直す";
+        } else {
+            nextBtn.textContent = "次の問題へ ➔";
+        }
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex >= questions.length) {
+            currentIndex = 0;
+        }
+        loadQuestion();
+    }
+
+    // 初回読み込み
+    loadQuestion();
+</script>
+
+</body>
+</html>
